@@ -72,3 +72,5 @@
 | `GET /api/cron` | Vercel Cron 전용 (만료 자동 정지) |
 
 모든 API는 `x-admin-key` 헤더의 관리자 비밀번호를 확인합니다. 라우터 계정은 서버 환경변수에만 있습니다.
+
+<!-- deploy trigger 2026-12-08 -->
