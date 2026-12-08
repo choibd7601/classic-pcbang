@@ -4,12 +4,12 @@
 피어를 조회하고 시작(enable)·정지(disable)하는 관리 페이지입니다.
 라우터와는 **RouterOS API(기본 8728 포트)** 로 통신합니다.
 
-| 회선 | 라우터 | 보여주는 피어 (IP 끝자리) |
+| 회선 | 라우터 | 보여주는 피어 (allowed-address IP) |
 | --- | --- | --- |
-| A 회선 | 14.56.44.252 | .61 ~ .100 (40개) |
-| B 회선 | 14.56.44.251 | .151 ~ .200 (50개) |
+| A 회선 | 14.56.44.252 | 172.16.10.61 ~ 172.16.10.100 (40개) |
+| B 회선 | 14.56.44.251 | 172.16.10.151 ~ 172.16.10.200 (50개) |
 
-피어는 `allowed-address` 의 IP 끝자리로 고릅니다 (예: `10.0.0.61/32` → 61). 환경변수 `RANGE_BY=name` 이면 피어 이름의 `peerN` 번호로 고릅니다.
+피어는 `allowed-address` 의 IP 로 고릅니다 (예: `172.16.10.61/32` → A 회선, `172.16.10.151/32` → B 회선). 환경변수 `RANGE_BY=name` 이면 피어 이름의 `peerN` 번호로 고릅니다.
 
 ## 1. 라우터 설정 (두 대 모두)
 
@@ -48,7 +48,7 @@ Vercel 서버는 접속 IP가 계속 바뀌어서 `available-from` 으로 막기
 | `ROUTER_B_PORT` / `ROUTER_B_USER` / `ROUTER_B_PASS` | | B 라우터 |
 | `ROUTER_A_TLS` / `ROUTER_B_TLS` | `1` | 선택. api-ssl(8729) 로 접속 |
 | `ROUTER_A_FINGERPRINT` / `ROUTER_B_FINGERPRINT` | `AD:1D:…` | api-ssl 일 때 인증서 지문 (연결 상태 메뉴에 표시됨) |
-| `ROUTER_A_RANGE` / `ROUTER_B_RANGE` | `61-100` / `151-200` | 선택. 보여줄 IP 끝자리 범위 |
+| `ROUTER_A_RANGE` / `ROUTER_B_RANGE` | `172.16.10.61-100` / `172.16.10.151-200` | 선택. 보여줄 IP 대역 (기본값이 이 값) |
 | `ROUTER_A_IFACE` / `ROUTER_B_IFACE` | `wg0` | 선택. 기본 wg0 |
 | `ROUTER_A_NAME` / `ROUTER_B_NAME` | `A 회선` | 선택. 메뉴에 보일 이름 |
 | `WG_ENABLE_FIX` | `0` | 선택. 시작할 때 responder 토글 보정 끄기 (기본 켜짐) |

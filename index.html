@@ -625,7 +625,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
       const box = j.routers.map((r) => `<div class="box">
         <h3><span class="dot ${r.ok ? "g" : "r"}"></span> ${esc(r.name)} <span class="muted" style="font-weight:400">${esc(r.url)}</span></h3>
         <div>${r.ok ? `연결됨 · RouterOS ${esc(r.version)} · ${esc(r.board || "")} · 가동 ${esc(r.uptime || "")}` : `연결 실패: <code>${esc(r.error)}</code>`}</div>
-        <div class="muted" style="margin-top:6px">인터페이스 ${esc(r.iface)} · IP 끝자리 ${r.range[0]} ~ ${r.range[1]} · ${r.tls ? "api-ssl(암호화) · 인증서 지문 " + (r.pinned ? "고정됨" : '<span style="color:var(--gold)">미설정</span>') : '<span style="color:var(--gold)">api 평문 접속(암호화 없음)</span>'}</div>
+        <div class="muted" style="margin-top:6px">인터페이스 ${esc(r.iface)} · IP ${esc(r.range.prefix)}${r.range.lo} ~ ${esc(r.range.prefix)}${r.range.hi} · ${r.tls ? "api-ssl(암호화) · 인증서 지문 " + (r.pinned ? "고정됨" : '<span style="color:var(--gold)">미설정</span>') : '<span style="color:var(--gold)">api 평문 접속(암호화 없음)</span>'}</div>
         ${r.observedFingerprint ? `<div style="margin-top:8px">라우터가 보낸 인증서 지문 — 이 값을 <code>ROUTER_${r.key.toUpperCase()}_FINGERPRINT</code> 환경변수에 넣으세요:<div class="fp">${esc(r.observedFingerprint)}</div></div>` : ""}
       </div>`).join("");
       const extra = `<div class="box"><h3>기타</h3>
