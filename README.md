@@ -1,7 +1,8 @@
 # classic pcbang · WireGuard 피어 관제
 
-미크로틱 라우터 2대(14.56.44.252, 14.56.44.251)의 WireGuard 서버(wg0)에 RouterOS REST API로 접속해
+미크로틱 라우터 2대(14.56.44.252, 14.56.44.251)의 WireGuard 서버(wg0)에 RouterOS API로 접속해
 피어를 조회하고 시작(enable)·정지(disable)하는 관리 페이지입니다.
+라우터와는 **RouterOS API(기본 8728 포트)** 로 통신합니다.
 
 | 회선 | 라우터 | 보여주는 피어 |
 | --- | --- | --- |
@@ -13,31 +14,40 @@
 ## 1. 라우터 설정 (두 대 모두)
 
 ```
-# REST 전용 계정
-/user/group/add name=wg-api policy=read,write,api,rest-api,!ftp,!reboot,!policy,!sensitive,!ssh,!telnet,!winbox,!web
+# API 전용 계정 (관리자 계정과 분리)
+/user/group/add name=wg-api policy=read,write,api,!ftp,!reboot,!policy,!sensitive,!ssh,!telnet,!winbox,!web,!rest-api
 /user/add name=api-wg group=wg-api password="길고-무작위-비밀번호"
 
-# HTTPS(www-ssl)만 켜기 (B 라우터는 common-name 을 14.56.44.251 로)
-/certificate/add name=rest common-name=14.56.44.252 days-valid=3650
-/certificate/sign rest
-/ip/service/set www-ssl certificate=rest port=8443 disabled=no
-/ip/service/set www disabled=yes
+# API 서비스 켜기 (8728)
+/ip/service/set api port=8728 disabled=no
 ```
 
-## 2. Vercel 프로젝트
+**주의: 8728(api)은 암호화가 없습니다.** 로그인 비밀번호와 명령이 인터넷 구간에서 그대로 보입니다.
+Vercel 서버는 접속 IP가 계속 바뀌어서 `available-from` 으로 막기도 어렵습니다.
+가능하면 암호화되는 **api-ssl(8729)** 을 쓰세요. 코드는 둘 다 지원합니다.
 
-1. Vercel에서 **새 프로젝트**로 이 저장소를 가져옵니다 (Root Directory 는 기본값 그대로).
-2. Storage 탭에서 **Upstash Redis** 를 연결합니다 (`KV_REST_API_URL`, `KV_REST_API_TOKEN` 자동 입력).
-3. 환경변수를 넣고 다시 배포합니다.
+```
+# (권장) api-ssl 8729 로 쓰려면
+/certificate/add name=api common-name=14.56.44.252 days-valid=3650
+/certificate/sign api
+/ip/service/set api-ssl certificate=api port=8729 disabled=no
+/ip/service/set api disabled=yes
+```
+
+## 2. Vercel 환경변수
+
+프로젝트 → Settings → Environment Variables 에 넣고 Redeploy 합니다. Storage 탭에서 **Upstash Redis** 도 연결하세요.
 
 | 환경변수 | 예시 | 설명 |
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | (비밀) | 관리 페이지 비밀번호 |
-| `ROUTER_A_URL` | `https://14.56.44.252:8443` | A 라우터 REST 주소 |
-| `ROUTER_A_USER` / `ROUTER_A_PASS` | `api-wg` / (비밀) | REST 전용 계정 |
-| `ROUTER_A_FINGERPRINT` | `AD:1D:…` | A 라우터 인증서 지문 (아래 3번) |
-| `ROUTER_B_URL` | `https://14.56.44.251:8443` | B 라우터 REST 주소 |
-| `ROUTER_B_USER` / `ROUTER_B_PASS` / `ROUTER_B_FINGERPRINT` | | B 라우터 |
+| `ROUTER_A_HOST` | `14.56.44.252` | A 라우터 주소 |
+| `ROUTER_A_PORT` | `8728` | 선택. 기본 8728 (api-ssl 이면 8729) |
+| `ROUTER_A_USER` / `ROUTER_A_PASS` | `api-wg` / (비밀) | API 전용 계정 |
+| `ROUTER_B_HOST` | `14.56.44.251` | B 라우터 주소 |
+| `ROUTER_B_PORT` / `ROUTER_B_USER` / `ROUTER_B_PASS` | | B 라우터 |
+| `ROUTER_A_TLS` / `ROUTER_B_TLS` | `1` | 선택. api-ssl(8729) 로 접속 |
+| `ROUTER_A_FINGERPRINT` / `ROUTER_B_FINGERPRINT` | `AD:1D:…` | api-ssl 일 때 인증서 지문 (연결 상태 메뉴에 표시됨) |
 | `ROUTER_A_RANGE` / `ROUTER_B_RANGE` | `61-100` / `150-200` | 선택. 보여줄 피어 번호 범위 |
 | `ROUTER_A_IFACE` / `ROUTER_B_IFACE` | `wg0` | 선택. 기본 wg0 |
 | `ROUTER_A_NAME` / `ROUTER_B_NAME` | `A 회선` | 선택. 메뉴에 보일 이름 |
@@ -45,12 +55,8 @@
 | `AUTO_EXPIRE_STOP` | `1` | 선택. 매일 01:00 만료일 지난 피어 자동 정지 |
 | `CRON_SECRET` | (무작위) | `AUTO_EXPIRE_STOP=1` 일 때 필요 |
 
-## 3. 인증서 지문 넣기
-
-라우터 인증서는 자체 서명이라, 페이지는 **지문이 일치하는 라우터에만** 계정 정보를 보냅니다.
-지문을 비워 두고 배포한 뒤 페이지의 **연결 상태** 메뉴를 열면 라우터가 보낸 지문이 표시됩니다.
-라우터 터미널의 `/certificate/print detail where name=rest` 에 나오는 `fingerprint` 와 같은지 확인하고
-`ROUTER_A_FINGERPRINT` / `ROUTER_B_FINGERPRINT` 에 넣은 뒤 다시 배포하세요.
+api-ssl 을 쓸 때는 지문을 비워 두고 배포한 뒤 **연결 상태** 메뉴에 나온 지문을 `ROUTER_X_FINGERPRINT` 에 넣고 다시 배포하세요.
+지문이 맞는 라우터에만 계정 정보를 보냅니다.
 
 ## RouterOS 7.24 주의
 
@@ -72,5 +78,4 @@
 | `GET /api/cron` | Vercel Cron 전용 (만료 자동 정지) |
 
 모든 API는 `x-admin-key` 헤더의 관리자 비밀번호를 확인합니다. 라우터 계정은 서버 환경변수에만 있습니다.
-
-<!-- deploy trigger 2026-12-08 -->
+라우터 쪽 명령은 `/interface/wireguard/peers/print`, `/interface/wireguard/peers/set =disabled=yes|no`, `/system/resource/print` 만 씁니다.

@@ -1,14 +1,14 @@
-// GET /api/health  라우터 연결 확인. 지문(ROUTER_X_FINGERPRINT)을 아직 안 넣었으면 라우터가 보낸 지문을 알려 줍니다.
+// GET /api/health  라우터 API 연결 확인. api-ssl 인데 지문(ROUTER_X_FINGERPRINT)이 없으면 라우터가 보낸 지문을 알려 줍니다.
 const { guard, hasRedis } = require("../lib/common");
-const { allRouters, rest, observeFingerprint, missingRouterEnv } = require("../lib/routeros");
+const { allRouters, systemResource, observeFingerprint, missingRouterEnv, describe } = require("../lib/routeros");
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
   const routers = await Promise.all(allRouters().map(async (r) => {
-    const row = { key: r.key, name: r.name, url: r.url, iface: r.iface, range: r.range, pinned: Boolean(r.fingerprint) };
-    if (!r.fingerprint && r.url.startsWith("https:")) row.observedFingerprint = await observeFingerprint(r);
+    const row = { key: r.key, name: r.name, url: describe(r), tls: r.tls, iface: r.iface, range: r.range, pinned: Boolean(r.fingerprint) };
+    if (r.tls && !r.fingerprint) row.observedFingerprint = await observeFingerprint(r);
     try {
-      const sys = await rest(r, "GET", "/system/resource");
+      const sys = await systemResource(r);
       row.ok = true;
       row.version = sys && sys.version;
       row.board = sys && sys["board-name"];
