@@ -628,7 +628,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
         ${r.observedFingerprint ? `<div style="margin-top:8px">라우터가 보낸 인증서 지문 — 이 값을 <code>ROUTER_${r.key.toUpperCase()}_FINGERPRINT</code> 환경변수에 넣으세요:<div class="fp">${esc(r.observedFingerprint)}</div></div>` : ""}
       </div>`).join("");
       const extra = `<div class="box"><h3>기타</h3>
-        <div>저장소(Redis): ${j.storage === "ok" ? '<span class="hs-on">연결됨</span>' : '<span class="hs-off">없음</span>'}</div>
+        <div>저장소(Redis): ${j.storage === "ok" ? '<span class="hs-on">연결됨</span>' : '<span class="hs-off">없음</span>'}${j.storage !== "ok" ? ` <span class="muted">· 보이는 Redis 관련 환경변수: ${j.redisEnv && j.redisEnv.length ? j.redisEnv.map(esc).join(", ") : "없음 (연결 후 Redeploy 필요)"}</span>` : ""}</div>
         <div>시작 시 RouterOS 7.24 보정(responder 토글): ${j.enableFix ? "켜짐" : "꺼짐"}</div>
         <div>만료 자동 정지(매일 01:00): ${j.autoExpire ? "켜짐" : "꺼짐"}</div>
         ${j.missing.length ? `<div class="warn" style="margin-top:10px">비어 있는 환경변수: <code>${j.missing.map(esc).join(", ")}</code></div>` : ""}</div>`;
