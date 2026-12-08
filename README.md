@@ -7,7 +7,7 @@
 | 회선 | 라우터 | 보여주는 피어 |
 | --- | --- | --- |
 | A 회선 | 14.56.44.252 | peer61 ~ peer100 (40개) |
-| B 회선 | 14.56.44.251 | peer150 ~ peer200 (51개) |
+| B 회선 | 14.56.44.251 | peer151 ~ peer200 (50개) |
 
 피어 번호는 피어의 `name`(또는 `comment`)에 있는 `peerN`에서 읽습니다.
 
@@ -48,7 +48,7 @@ Vercel 서버는 접속 IP가 계속 바뀌어서 `available-from` 으로 막기
 | `ROUTER_B_PORT` / `ROUTER_B_USER` / `ROUTER_B_PASS` | | B 라우터 |
 | `ROUTER_A_TLS` / `ROUTER_B_TLS` | `1` | 선택. api-ssl(8729) 로 접속 |
 | `ROUTER_A_FINGERPRINT` / `ROUTER_B_FINGERPRINT` | `AD:1D:…` | api-ssl 일 때 인증서 지문 (연결 상태 메뉴에 표시됨) |
-| `ROUTER_A_RANGE` / `ROUTER_B_RANGE` | `61-100` / `150-200` | 선택. 보여줄 피어 번호 범위 |
+| `ROUTER_A_RANGE` / `ROUTER_B_RANGE` | `61-100` / `151-200` | 선택. 보여줄 피어 번호 범위 |
 | `ROUTER_A_IFACE` / `ROUTER_B_IFACE` | `wg0` | 선택. 기본 wg0 |
 | `ROUTER_A_NAME` / `ROUTER_B_NAME` | `A 회선` | 선택. 메뉴에 보일 이름 |
 | `WG_ENABLE_FIX` | `0` | 선택. 시작할 때 responder 토글 보정 끄기 (기본 켜짐) |
