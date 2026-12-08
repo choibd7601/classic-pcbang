@@ -154,7 +154,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
         <input type="search" id="q" placeholder="검색 — 사용자·Peer·전화·IP">
         <label>정렬</label>
         <select id="sort">
-          <option value="num">번호순</option>
+          <option value="num">IP순</option>
           <option value="exp">만료임박순</option>
           <option value="hs">최근 접속순</option>
           <option value="state">상태순</option>
@@ -182,10 +182,10 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
         <table>
           <thead><tr>
             <th><input type="checkbox" id="sel-all" title="보이는 피어 모두 선택"></th>
-            <th>#</th><th></th><th>PEER</th><th>회선</th><th>기종</th><th>그룹</th><th>사용자</th><th>전화번호</th><th>입금자명</th><th>이용료</th>
+            <th>#</th><th></th><th>PEER</th><th>IP</th><th>회선</th><th>기종</th><th>그룹</th><th>사용자</th><th>전화번호</th><th>입금자명</th><th>이용료</th>
             <th>입금</th><th>현금</th><th>SMS</th><th>테스터</th><th>핸드셰이크</th><th>만료일</th><th>동작</th>
           </tr></thead>
-          <tbody id="rows"><tr><td colspan="18" class="muted" style="padding:30px;text-align:center">불러오는 중…</td></tr></tbody>
+          <tbody id="rows"><tr><td colspan="19" class="muted" style="padding:30px;text-align:center">불러오는 중…</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -446,7 +446,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
     const list = visible();
     const showRouter = !(S.view === "a" || S.view === "b");
     $("#rows").innerHTML = list.length ? list.map((p, i) => row(p, i + 1, showRouter)).join("") :
-      `<tr><td colspan="18" class="muted" style="padding:30px;text-align:center">조건에 맞는 피어가 없습니다.</td></tr>`;
+      `<tr><td colspan="19" class="muted" style="padding:30px;text-align:center">조건에 맞는 피어가 없습니다.</td></tr>`;
     const vis = list.map((p) => p.router + "|" + p.id);
     $("#sel-all").checked = vis.length > 0 && vis.every((k) => S.sel.has(k));
     renderBulk();
@@ -473,6 +473,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
       <td class="num">${n}</td>
       <td><span class="dot ${dot}"></span></td>
       <td class="peer" data-open="${esc(k)}">${esc(p.name)}${p.disabled ? '<span class="badge blk">차단</span>' : ""}</td>
+      <td class="mono">${esc(p.ip || "—")}</td>
       <td>${showRouter ? esc(routerName(p.router)) : '<span class="muted">' + esc(routerName(p.router)) + "</span>"}</td>
       <td class="muted">${esc(m.model || "—")}</td>
       <td>${m.group ? `<span class="tag">${esc(m.group)}</span>` : '<span class="muted">—</span>'}</td>
@@ -624,7 +625,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
       const box = j.routers.map((r) => `<div class="box">
         <h3><span class="dot ${r.ok ? "g" : "r"}"></span> ${esc(r.name)} <span class="muted" style="font-weight:400">${esc(r.url)}</span></h3>
         <div>${r.ok ? `연결됨 · RouterOS ${esc(r.version)} · ${esc(r.board || "")} · 가동 ${esc(r.uptime || "")}` : `연결 실패: <code>${esc(r.error)}</code>`}</div>
-        <div class="muted" style="margin-top:6px">인터페이스 ${esc(r.iface)} · 피어 범위 peer${r.range[0]} ~ peer${r.range[1]} · ${r.tls ? "api-ssl(암호화) · 인증서 지문 " + (r.pinned ? "고정됨" : '<span style="color:var(--gold)">미설정</span>') : '<span style="color:var(--gold)">api 평문 접속(암호화 없음)</span>'}</div>
+        <div class="muted" style="margin-top:6px">인터페이스 ${esc(r.iface)} · IP 끝자리 ${r.range[0]} ~ ${r.range[1]} · ${r.tls ? "api-ssl(암호화) · 인증서 지문 " + (r.pinned ? "고정됨" : '<span style="color:var(--gold)">미설정</span>') : '<span style="color:var(--gold)">api 평문 접속(암호화 없음)</span>'}</div>
         ${r.observedFingerprint ? `<div style="margin-top:8px">라우터가 보낸 인증서 지문 — 이 값을 <code>ROUTER_${r.key.toUpperCase()}_FINGERPRINT</code> 환경변수에 넣으세요:<div class="fp">${esc(r.observedFingerprint)}</div></div>` : ""}
       </div>`).join("");
       const extra = `<div class="box"><h3>기타</h3>
